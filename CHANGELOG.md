@@ -2,6 +2,13 @@
 
 이 문서는 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/) 형식을 따르고, 버전은 [유의적 버전](https://semver.org/lang/ko/)을 따릅니다. 버전 하나가 GitHub Release `vX.Y.Z` 하나와 Docker Hub 이미지 태그 `vX.Y.Z-<part>` 한 벌에 대응합니다.
 
+## [1.0.23] - 2026-12-04
+
+### 수정
+
+- Spring API의 Log4j, Python 서비스의 LangGraph와 setuptools, 웹 대시보드의 Next.js 의존성에 보안 업데이트를 적용했습니다.
+- 검색 모델 구성요소 명세서를 Python 잠금 파일과 맞추고, 이미지 빌드에 로컬 작업 자료가 포함되지 않도록 제외 경로를 보완했습니다.
+
 ## [1.0.22] - 2026-11-27
 
 ### 수정

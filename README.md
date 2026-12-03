@@ -117,7 +117,7 @@ cd workspaces/decision-platform/spring-api
 ./gradlew bootRun
 ```
 
-KIS 모의 체결 관측을 적재하는 `decision_fill_writer`의 초기 계약은 V6·V9·V14에 정의되며 현재 권한은 API 명세서에 정리되어 있습니다.
+KIS 모의 체결 관측을 적재하는 `decision_fill_writer`의 초기 계약은 `V6/V9/V14`에 정의되며 현재 권한은 API 명세서에 정리되어 있습니다.
 
 Spring API를 빌드하고 테스트합니다. 컨테이너 기반 통합 테스트에는 Docker 엔진이 필요합니다. Spring–Python 연동 테스트에 필요한 `uv`를 PATH에서 실행할 수 있는지 확인합니다.
 

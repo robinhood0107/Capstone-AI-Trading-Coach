@@ -1,5 +1,7 @@
 .git
 .github
+_workspace
+**/_workspace
 **/.work
 .env
 .env.*

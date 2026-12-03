@@ -84,6 +84,7 @@ dependencyManagement {
         mavenBom("org.springframework.ai:spring-ai-bom:2.0.0")
         mavenBom("com.fasterxml.jackson:jackson-bom:2.21.7")
         mavenBom("tools.jackson:jackson-bom:3.1.7")
+        mavenBom("org.apache.logging.log4j:log4j-bom:2.25.5")
     }
     dependencies {
         // Boot BOM의 다음 patch 반영 전에도 공개 취약점 수정 버전을 우선한다.
@@ -736,6 +737,15 @@ val verifySecurityDependencyVersions by tasks.registering {
             selectedVersion(runtime, "org.apache.tomcat.embed", "tomcat-embed-core") == "11.0.25",
         ) {
             "tomcat-embed-core must include the CVE-2026-65182 / 65905 / 68525 fixes"
+        }
+
+        listOf(runtime, configurations.getByName("productionRuntimeClasspath")).forEach { configuration ->
+            check(selectedVersion(configuration, "org.apache.logging.log4j", "log4j-api") == "2.25.5") {
+                "log4j-api must include the CVE-2026-49844 fix"
+            }
+            check(selectedVersion(configuration, "org.apache.logging.log4j", "log4j-to-slf4j") == "2.25.5") {
+                "log4j-to-slf4j must match the Log4j API version"
+            }
         }
 
         val buildClasspath = buildscript.configurations.getByName("classpath")

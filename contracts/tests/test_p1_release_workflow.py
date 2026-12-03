@@ -216,8 +216,8 @@ class P1ReleaseWorkflowSecurityTest(unittest.TestCase):
             dockerfile,
         )
         self.assertIn("postgres:16.14-alpine3.24@sha256:", dockerfile)
-        self.assertIn("libcrypto3=3.5.9-r1", dockerfile)
-        self.assertIn("libssl3=3.5.9-r1", dockerfile)
+        self.assertIn("libcrypto3=3.5.10-r0", dockerfile)
+        self.assertIn("libssl3=3.5.10-r0", dockerfile)
         self.assertIn("libuuid=2.42.3-r1", dockerfile)
         self.assertIn("krb5-libs=1.22.3-r0", dockerfile)
         self.assertIn("libxslt=1.1.43-r4", dockerfile)
@@ -251,6 +251,8 @@ class P1ReleaseWorkflowSecurityTest(unittest.TestCase):
         dockerfile = (REPOSITORY_ROOT / "workspaces/experience-dashboard/Dockerfile").read_text(
             encoding="utf-8"
         )
+        self.assertIn("libcrypto3=3.5.10-r0", dockerfile)
+        self.assertIn("libssl3=3.5.10-r0", dockerfile)
         self.assertIn("musl=1.2.6-r3", dockerfile)
         self.assertIn("musl-utils=1.2.6-r3", dockerfile)
         self.assertIn("zlib=1.4-r0", dockerfile)

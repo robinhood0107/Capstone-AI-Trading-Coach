@@ -7,6 +7,7 @@
 ### 수정
 
 - Spring API의 Log4j, Python 서비스의 LangGraph와 setuptools, 웹 대시보드의 Next.js 의존성에 보안 업데이트를 적용했습니다.
+- PostgreSQL과 웹 이미지의 Alpine OpenSSL 패키지를 3.5.10-r0으로 갱신했습니다.
 - 검색 모델 구성요소 명세서를 Python 잠금 파일과 맞추고, 이미지 빌드에 로컬 작업 자료가 포함되지 않도록 제외 경로를 보완했습니다.
 
 ## [1.0.22] - 2026-11-27

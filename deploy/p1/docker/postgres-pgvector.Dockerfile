@@ -35,6 +35,7 @@ ARG RELEASE_VERSION=0.0.0
 
 # Pin the Alpine 3.24 security revisions available for this release build.
 RUN apk add --no-cache --upgrade \
+    busybox=1.37.0-r32 busybox-binsh=1.37.0-r32 ssl_client=1.37.0-r32 \
     libcrypto3=3.5.10-r0 \
     libssl3=3.5.10-r0 \
     libuuid=2.42.3-r1 \

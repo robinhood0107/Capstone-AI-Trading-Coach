@@ -14,6 +14,7 @@ ARG RELEASE_VERSION=0.0.0
 
 # Pin the fixed Alpine 3.21 OpenSSL revisions used by the release scan.
 RUN apk add --no-cache --upgrade \
+    busybox=1.37.0-r15 busybox-binsh=1.37.0-r15 ssl_client=1.37.0-r15 \
     libcrypto3=3.3.7-r2 \
     libssl3=3.3.7-r2 \
     musl=1.2.5-r12 \

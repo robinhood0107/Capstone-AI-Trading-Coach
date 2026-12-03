@@ -339,24 +339,31 @@ tasks.named<ProcessResources>("processTestResources") {
     }
 }
 
+fun verifyContractCopy(
+    sourceRelative: String,
+    copiedName: String,
+    failureMessage: String,
+) {
+    val source = layout.projectDirectory.file("../../../contracts/$sourceRelative").asFile
+    val copied =
+        layout.buildDirectory
+            .file("resources/main/contracts/$copiedName")
+            .get()
+            .asFile
+    check(copied.isFile && source.readBytes().contentEquals(copied.readBytes())) { failureMessage }
+}
+
 val verifyS22CatalogResource by tasks.registering {
     group = "verification"
     description = "S2.2 canonical catalog와 classpath resource의 byte equality를 검증한다."
     dependsOn(tasks.named("processResources"))
 
     doLast {
-        val source =
-            layout.projectDirectory
-                .file("../../../contracts/catalogs/s2-2-system-rule-catalog.v1.json")
-                .asFile
-        val copied =
-            layout.buildDirectory
-                .file("resources/main/contracts/s2-2-system-rule-catalog.v1.json")
-                .get()
-                .asFile
-        check(copied.isFile && source.readBytes().contentEquals(copied.readBytes())) {
-            "S2.2 catalog classpath resource must be an exact canonical byte copy."
-        }
+        verifyContractCopy(
+            "catalogs/s2-2-system-rule-catalog.v1.json",
+            "s2-2-system-rule-catalog.v1.json",
+            "S2.2 catalog classpath resource must be an exact canonical byte copy.",
+        )
     }
 }
 
@@ -371,18 +378,11 @@ val verifyS23ContractResources by tasks.registering {
             "schemas/s2-3-evaluate-order-request.schema.json" to "s2-3-evaluate-order-request.schema.json",
             "schemas/s2-3-decision-response.schema.json" to "s2-3-decision-response.schema.json",
         ).forEach { (sourceRelative, copiedName) ->
-            val source =
-                layout.projectDirectory
-                    .file("../../../contracts/$sourceRelative")
-                    .asFile
-            val copied =
-                layout.buildDirectory
-                    .file("resources/main/contracts/$copiedName")
-                    .get()
-                    .asFile
-            check(copied.isFile && source.readBytes().contentEquals(copied.readBytes())) {
-                "S2.3 contract resource $copiedName must be an exact canonical byte copy."
-            }
+            verifyContractCopy(
+                "$sourceRelative",
+                "$copiedName",
+                "S2.3 contract resource $copiedName must be an exact canonical byte copy.",
+            )
         }
     }
 }
@@ -398,18 +398,11 @@ val verifyS24ContractResources by tasks.registering {
             "s2-4-kill-switch-state.schema.json",
             "s2-4-risk-portfolio.schema.json",
         ).forEach { fileName ->
-            val source =
-                layout.projectDirectory
-                    .file("../../../contracts/schemas/$fileName")
-                    .asFile
-            val copied =
-                layout.buildDirectory
-                    .file("resources/main/contracts/$fileName")
-                    .get()
-                    .asFile
-            check(copied.isFile && source.readBytes().contentEquals(copied.readBytes())) {
-                "S2.4 contract resource $fileName must be an exact canonical byte copy."
-            }
+            verifyContractCopy(
+                "schemas/$fileName",
+                "$fileName",
+                "S2.4 contract resource $fileName must be an exact canonical byte copy.",
+            )
         }
     }
 }
@@ -425,18 +418,11 @@ val verifyP1AutomationJournalContractResources by tasks.registering {
             "automation-run.v1.schema.json",
             "journal.v1.schema.json",
         ).forEach { fileName ->
-            val source =
-                layout.projectDirectory
-                    .file("../../../contracts/schemas/$fileName")
-                    .asFile
-            val copied =
-                layout.buildDirectory
-                    .file("resources/main/contracts/$fileName")
-                    .get()
-                    .asFile
-            check(copied.isFile && source.readBytes().contentEquals(copied.readBytes())) {
-                "P1 Automation/Journal contract resource $fileName must be an exact canonical byte copy."
-            }
+            verifyContractCopy(
+                "schemas/$fileName",
+                "$fileName",
+                "P1 Automation/Journal contract resource $fileName must be an exact canonical byte copy.",
+            )
         }
     }
 }
@@ -454,18 +440,11 @@ val verifyS31ContractResources by tasks.registering {
             "s3-1-mock-balance.schema.json",
             "s3-1-mock-buyable.schema.json",
         ).forEach { fileName ->
-            val source =
-                layout.projectDirectory
-                    .file("../../../contracts/schemas/$fileName")
-                    .asFile
-            val copied =
-                layout.buildDirectory
-                    .file("resources/main/contracts/$fileName")
-                    .get()
-                    .asFile
-            check(copied.isFile && source.readBytes().contentEquals(copied.readBytes())) {
-                "S3.1 contract resource $fileName must be an exact canonical byte copy."
-            }
+            verifyContractCopy(
+                "schemas/$fileName",
+                "$fileName",
+                "S3.1 contract resource $fileName must be an exact canonical byte copy.",
+            )
         }
     }
 }
@@ -479,18 +458,11 @@ val verifyS32ContractResources by tasks.registering {
         listOf(
             "catalogs/s3-2-internal-paper-contract.v1.json" to "s3-2-internal-paper-contract.v1.json",
         ).forEach { (sourceRelative, copiedName) ->
-            val source =
-                layout.projectDirectory
-                    .file("../../../contracts/$sourceRelative")
-                    .asFile
-            val copied =
-                layout.buildDirectory
-                    .file("resources/main/contracts/$copiedName")
-                    .get()
-                    .asFile
-            check(copied.isFile && source.readBytes().contentEquals(copied.readBytes())) {
-                "S3.2 contract resource $copiedName must be an exact canonical byte copy."
-            }
+            verifyContractCopy(
+                "$sourceRelative",
+                "$copiedName",
+                "S3.2 contract resource $copiedName must be an exact canonical byte copy.",
+            )
         }
         listOf(
             "s3-2-paper-order-request.schema.json",
@@ -499,18 +471,11 @@ val verifyS32ContractResources by tasks.registering {
             "s3-2-paper-balance.schema.json",
             "s3-2-paper-buyable.schema.json",
         ).forEach { fileName ->
-            val source =
-                layout.projectDirectory
-                    .file("../../../contracts/schemas/$fileName")
-                    .asFile
-            val copied =
-                layout.buildDirectory
-                    .file("resources/main/contracts/$fileName")
-                    .get()
-                    .asFile
-            check(copied.isFile && source.readBytes().contentEquals(copied.readBytes())) {
-                "S3.2 contract resource $fileName must be an exact canonical byte copy."
-            }
+            verifyContractCopy(
+                "schemas/$fileName",
+                "$fileName",
+                "S3.2 contract resource $fileName must be an exact canonical byte copy.",
+            )
         }
     }
 }
@@ -524,36 +489,22 @@ val verifyS33ContractResources by tasks.registering {
         listOf(
             "catalogs/s3-3-fill-contract.v1.json" to "s3-3-fill-contract.v1.json",
         ).forEach { (sourceRelative, copiedName) ->
-            val source =
-                layout.projectDirectory
-                    .file("../../../contracts/$sourceRelative")
-                    .asFile
-            val copied =
-                layout.buildDirectory
-                    .file("resources/main/contracts/$copiedName")
-                    .get()
-                    .asFile
-            check(copied.isFile && source.readBytes().contentEquals(copied.readBytes())) {
-                "S3.3 contract resource $copiedName must be an exact canonical byte copy."
-            }
+            verifyContractCopy(
+                "$sourceRelative",
+                "$copiedName",
+                "S3.3 contract resource $copiedName must be an exact canonical byte copy.",
+            )
         }
         listOf(
             "s3-3-fill-observation.schema.json",
             "s3-3-reconcile-response.schema.json",
             "s3-3-fill-page.schema.json",
         ).forEach { fileName ->
-            val source =
-                layout.projectDirectory
-                    .file("../../../contracts/schemas/$fileName")
-                    .asFile
-            val copied =
-                layout.buildDirectory
-                    .file("resources/main/contracts/$fileName")
-                    .get()
-                    .asFile
-            check(copied.isFile && source.readBytes().contentEquals(copied.readBytes())) {
-                "S3.3 contract resource $fileName must be an exact canonical byte copy."
-            }
+            verifyContractCopy(
+                "schemas/$fileName",
+                "$fileName",
+                "S3.3 contract resource $fileName must be an exact canonical byte copy.",
+            )
         }
     }
 }
@@ -568,18 +519,11 @@ val verifyS4RagContractResources by tasks.registering {
             "catalogs/s4-rag-contract.v1.json" to "s4-rag-contract.v1.json",
             "catalogs/s4-rag-contract.v1.sha256.json" to "s4-rag-contract.v1.sha256.json",
         ).forEach { (sourceRelative, copiedName) ->
-            val source =
-                layout.projectDirectory
-                    .file("../../../contracts/$sourceRelative")
-                    .asFile
-            val copied =
-                layout.buildDirectory
-                    .file("resources/main/contracts/$copiedName")
-                    .get()
-                    .asFile
-            check(copied.isFile && source.readBytes().contentEquals(copied.readBytes())) {
-                "S4 RAG contract resource $copiedName must be an exact canonical byte copy."
-            }
+            verifyContractCopy(
+                "$sourceRelative",
+                "$copiedName",
+                "S4 RAG contract resource $copiedName must be an exact canonical byte copy.",
+            )
         }
         listOf(
             "s4-rag-ask-request.schema.json",
@@ -591,18 +535,11 @@ val verifyS4RagContractResources by tasks.registering {
             "s4-rag-admin-policy-selection.schema.json",
             "rag-source-card-v2.schema.json",
         ).forEach { fileName ->
-            val source =
-                layout.projectDirectory
-                    .file("../../../contracts/schemas/$fileName")
-                    .asFile
-            val copied =
-                layout.buildDirectory
-                    .file("resources/main/contracts/$fileName")
-                    .get()
-                    .asFile
-            check(copied.isFile && source.readBytes().contentEquals(copied.readBytes())) {
-                "S4 RAG contract resource $fileName must be an exact canonical byte copy."
-            }
+            verifyContractCopy(
+                "schemas/$fileName",
+                "$fileName",
+                "S4 RAG contract resource $fileName must be an exact canonical byte copy.",
+            )
         }
     }
 }

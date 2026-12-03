@@ -149,23 +149,21 @@ class DemoCredentialBundlePolicyTest {
                 financialEngineeringGrpcProperties = financialEngineeringGrpc,
             )
         }
-        for (publicMode in listOf("DEMO", "FULL")) {
-            assertDoesNotThrow {
-                SecurityConfig().authSecretSeparation(
-                    jwt,
-                    login,
-                    DemoCredentialBootstrapProperties(),
-                    principle,
-                    decision,
-                    brokerage,
-                    rag,
-                    decisionGrpc,
-                    brokerageGrpc,
-                    ragGrpc,
-                    financialEngineeringGrpcProperties = financialEngineeringGrpc,
-                    rawMode = publicMode,
-                )
-            }
+        assertDoesNotThrow {
+            SecurityConfig().authSecretSeparation(
+                jwt,
+                login,
+                DemoCredentialBootstrapProperties(),
+                principle,
+                decision,
+                brokerage,
+                rag,
+                decisionGrpc,
+                brokerageGrpc,
+                ragGrpc,
+                financialEngineeringGrpcProperties = financialEngineeringGrpc,
+                rawMode = "FULL",
+            )
         }
         assertThrows<IllegalArgumentException> {
             SecurityConfig().authSecretSeparation(

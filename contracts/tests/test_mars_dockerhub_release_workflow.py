@@ -28,6 +28,7 @@ class MarsDockerHubReleaseWorkflowTest(unittest.TestCase):
         self.assertIn("github.event.pull_request.head.repo.full_name == github.repository", workflow)
         self.assertIn("git rev-parse HEAD^2", workflow)
         self.assertIn('git cat-file -e "$MERGE_SHA^{commit}"', workflow)
+        self.assertIn("classify_product_changes.py --base HEAD^1 --head HEAD", workflow)
         self.assertNotIn("ls-remote origin refs/heads/main", workflow)
         self.assertIn("full_image_required == 'true'", workflow)
 
@@ -88,6 +89,7 @@ class MarsDockerHubReleaseWorkflowTest(unittest.TestCase):
         self.assertIn("branches: [main]", workflow)
         self.assertIn("MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}", workflow)
         self.assertIn('git cat-file -e "$MERGE_SHA^{commit}"', workflow)
+        self.assertIn("classify_product_changes.py --base HEAD^1 --head HEAD", workflow)
         self.assertNotIn("ls-remote origin refs/heads/main", workflow)
         self.assertIn("needs.evaluate.outputs.sha", workflow)
         self.assertIn('"NO_DEMO_DELTA"', workflow)

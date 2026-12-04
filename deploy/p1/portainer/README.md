@@ -67,6 +67,13 @@ sudo rm -rf full-kek mars-nas-config.tgz mars-nas-db.tgz
 
 DSM 역방향 프록시로 `https://<도메인>` → `http://localhost:<MARS_PORT>` 를 연결하고, Google·Kakao 콘솔의 리디렉션 URI 를 `<MARS_PUBLIC_ORIGIN>/api/v1/auth/oidc/callback/{google,kakao}` 로 바꾼다.
 
+## 운영 스택 업데이트와 확인
+
+1. 변경 전에 활성 스택의 이미지 digest와 스택 설정을 기록한다. FULL의 DB와 KEK 백업은 암호화해 함께 보관한다.
+2. GitHub Release의 `mars-images.json`에 기록된 API·웹·PostgreSQL·Redis digest를 Docker Hub에서 확인한다. 현재 Portainer 스택에서 `MARS_FULL_TAG`만 바꾸고 이미지를 다시 받아 업데이트한다.
+3. 네 이미지의 실행 중 digest가 릴리스 명세와 일치하는지 확인한다. 웹의 `/healthz`가 HTTP 200을 반환하고 API·PostgreSQL·Redis가 Portainer에서 healthy일 때 업데이트를 완료한다.
+4. 실패하면 배포 전 스택 설정과 이미지 digest를 다시 적용한다. DB를 복원해야 하는 경우 같은 백업의 KEK를 사용한다.
+
 ## 시놀로지에서 알려진 차이
 
 | 증상 | 원인 | 스택이 하는 일 |

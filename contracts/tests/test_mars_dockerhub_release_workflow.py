@@ -28,6 +28,7 @@ class MarsDockerHubReleaseWorkflowTest(unittest.TestCase):
         self.assertIn("github.event.pull_request.head.repo.full_name == github.repository", workflow)
         self.assertIn("git rev-parse HEAD^2", workflow)
         self.assertIn('git cat-file -e "$MERGE_SHA^{commit}"', workflow)
+        self.assertIn("classify_product_changes.py --base HEAD^1 --head HEAD", workflow)
         self.assertNotIn("ls-remote origin refs/heads/main", workflow)
         self.assertIn("full_image_required == 'true'", workflow)
 
@@ -88,6 +89,7 @@ class MarsDockerHubReleaseWorkflowTest(unittest.TestCase):
         self.assertIn("branches: [main]", workflow)
         self.assertIn("MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}", workflow)
         self.assertIn('git cat-file -e "$MERGE_SHA^{commit}"', workflow)
+        self.assertIn("classify_product_changes.py --base HEAD^1 --head HEAD", workflow)
         self.assertNotIn("ls-remote origin refs/heads/main", workflow)
         self.assertIn("needs.evaluate.outputs.sha", workflow)
         self.assertIn('"NO_DEMO_DELTA"', workflow)
@@ -111,8 +113,8 @@ class MarsDockerHubReleaseWorkflowTest(unittest.TestCase):
     def test_product_versions_are_independent_and_full_baseline_is_preserved(self) -> None:
         full = json.loads(FULL_GATE.read_text(encoding="utf-8"))
         demo = json.loads(DEMO_GATE.read_text(encoding="utf-8"))
-        self.assertEqual(full["version"], "1.0.22")
-        self.assertEqual(demo["version"], "2.1.2")
+        self.assertEqual(full["version"], "1.0.23")
+        self.assertEqual(demo["version"], "2.1.3")
         self.assertEqual(demo["imageParts"], ["web"])
         self.assertTrue(full["imagePublicationReady"])
         self.assertFalse(demo["serviceReady"])

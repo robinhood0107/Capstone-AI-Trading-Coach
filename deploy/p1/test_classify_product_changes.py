@@ -33,6 +33,13 @@ def test_full_only_starts_an_independent_demo_sync_evaluation() -> None:
     assert result["demoSyncEvaluationRequired"] is True
 
 
+def test_bge_runtime_sbom_requires_full_image_only() -> None:
+    result = MODULE.classify_paths(["huggingface_model/manifests/bge-m3-onnx-runtime-sbom.v1.json"])
+    assert result["categories"] == ["FULL-only"]
+    assert result["fullImageRequired"] is True
+    assert result["demoCandidateRequired"] is False
+
+
 def test_shared_ui_builds_each_product_independently() -> None:
     result = MODULE.classify_paths(["workspaces/experience-dashboard/src/shared/ui/Panel.tsx"])
     assert result["categories"] == ["shared-ui/contract"]
@@ -142,6 +149,7 @@ def test_unknown_path_fails_before_any_publish_decision() -> None:
 if __name__ == "__main__":
     test_demo_only_never_requires_full_image_or_full_version_bump()
     test_full_only_starts_an_independent_demo_sync_evaluation()
+    test_bge_runtime_sbom_requires_full_image_only()
     test_shared_ui_builds_each_product_independently()
     test_reused_full_shell_pages_and_features_trigger_demo_candidate()
     test_full_auth_and_brokerage_settings_remain_full_only()

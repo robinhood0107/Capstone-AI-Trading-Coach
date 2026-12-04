@@ -45,8 +45,7 @@ jobs:
           [[ $(git rev-parse HEAD) == "$MERGE_SHA" ]]
           [[ $(git rev-parse HEAD^2) == "$SOURCE_SHA" ]]
           git cat-file -e "$MERGE_SHA^{commit}"
-          git diff --name-only HEAD^1 HEAD^2 > changed-paths.txt
-          python3 deploy/p1/classify_product_changes.py --paths-file changed-paths.txt --format github
+          python3 deploy/p1/classify_product_changes.py --base HEAD^1 --head HEAD --format github
       - name: Record exact source identity
         id: identity
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"

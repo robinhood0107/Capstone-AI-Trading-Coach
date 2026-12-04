@@ -76,6 +76,7 @@ RULES = (
     Rule("workspaces/experience-dashboard/src/app/globals.css", "shared-ui/contract", "shared-ui-owner"),
     Rule("workspaces/experience-dashboard/public/", "shared-ui/contract", "shared-ui-owner"),
     Rule("contracts/openapi/", "FULL-only", "full-product-owner"),
+    Rule("huggingface_model/manifests/bge-m3-onnx-runtime-sbom.v1.json", "FULL-only", "full-product-owner", exact=True),
     Rule("workspaces/decision-platform/", "FULL-only", "full-product-owner"),
     Rule("workspaces/return-engine/", "FULL-only", "full-product-owner"),
     Rule("workspaces/experience-dashboard/", "FULL-only", "full-product-owner"),
@@ -158,10 +159,10 @@ def changed_paths(base: str, head: str) -> list[str]:
         if not ref:
             raise ValueError(f"{label} ref is required")
     output = subprocess.check_output(
-        ["git", "diff", "--name-only", "--diff-filter=ACDMRTUXB", f"{base}...{head}"],
-        text=True,
+        ["git", "diff", "--name-only", "-z", "--diff-filter=ACDMRTUXB", f"{base}...{head}"],
+        encoding="utf-8",
     )
-    return [line for line in output.splitlines() if line]
+    return [path for path in output.split("\0") if path]
 
 
 def main() -> int:

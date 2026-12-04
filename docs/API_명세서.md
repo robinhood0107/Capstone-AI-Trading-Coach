@@ -382,13 +382,13 @@ root OpenAPI 밖의 실행 표면. `contracts/openapi/openapi.json`의 exact-76�
 
 ### 2.4 인증/권한
 
-`LOCAL`은 기존 두 고정 demo 계정 로그인을 사용한다. `FULL`은 `demo-user` ID·비밀번호 로그인, 이메일·비밀번호 가입/로그인, Google·Kakao 로그인을 제공한다. `DEMO`에는 password/회원가입/OIDC 인증 경로를 제공하지 않는다. 가입 시 저장하는 프로필은 정규화한 이메일, 사용자 ID, BCrypt 해시와 생성 시각뿐이다. 모든 투자·계좌 데이터의 owner는 JWT subject와 같은 내부 `users.user_id`로 결정한다.
+Spring API는 `LOCAL`과 `FULL` 표면 모드를 제공한다. `LOCAL`은 고정 운영자 `demo-user`의 자격증명으로 로그인한다. `FULL`은 이 로그인에 이메일·비밀번호 가입/로그인과 Google·Kakao 연동을 추가한다. 독립 DEMO 웹은 방문자 세션을 발급한다. 가입 시 저장하는 프로필은 정규화한 이메일, 사용자 ID, BCrypt 해시와 생성 시각뿐이다. 모든 투자·계좌 데이터의 owner는 JWT subject와 같은 내부 `users.user_id`로 결정한다.
 
-`FULL`의 password 로그인은 `POST /api/v1/auth/login`, 가입은 `POST /api/v1/auth/signup`이다. 기존 `demo-user` 로그인은 기존의 `usr_demo_user`를 반환하므로 그 ID를 owner로 저장한 원칙·운용·KIS_MOCK 데이터가 그대로 보인다. `demo-admin` 고정 비밀번호는 FULL password 경로에서 거부하고 ADMIN 권한은 Google subject allowlist로만 부여한다. 신규 가입은 별도 USER와 owner ID를 만들며 `demo-user` 데이터와 합치지 않는다.
+`FULL`의 password 로그인은 `POST /api/v1/auth/login`, 가입은 `POST /api/v1/auth/signup`이다. 기존 `demo-user` 로그인은 기존의 `usr_demo_user`를 반환하므로 그 ID를 owner로 저장한 원칙·운용·KIS_MOCK 데이터가 그대로 보인다. V213부터 고정 운영자는 `demo-user`(ADMIN) 한 계정이다. Google 연동의 ADMIN 권한은 별도의 subject allowlist로 판단한다. 신규 가입은 별도 USER와 owner ID를 만들며 `demo-user` 데이터와 합치지 않는다.
 
 Google·Kakao의 첫 로그인은 기존 social identity가 없으면 별도 USER를 만든다. 이메일 주소가 같아도 자동 병합하지 않는다. 기존 `demo-user` 데이터에 Google/Kakao를 연결하려면 먼저 `demo-user`로 로그인한 뒤 `GET /api/v1/auth/identities`와 설정 화면의 provider link flow를 사용한다. OAuth linking은 인증된 현재 user ID에 provider issuer+subject를 연결하며, 이미 다른 user에게 묶인 identity는 가져오지 못한다. 연결된 provider는 계정 설정에서 해제할 수 있지만, 마지막 로그인 수단은 해제할 수 없다.
 
-로그인 attempt는 기존 `LoginAttemptLimiter`의 사용자별 실패 예약과 배포별 제한을 거친다. identifier는 purpose/version HMAC 범위로 변환하며 raw email·아이디·비밀번호를 로그나 metric label로 저장하지 않는다. demo 비밀번호 verifier는 고정된 두 행의 peer BCrypt 검증을 유지한다. 가입 비밀번호는 15~64자, 최대 72 UTF-8 bytes이며 BCrypt strength 12로 저장한다. password login은 사용자 조회가 실패해도 임시 dummy hash에 BCrypt를 적용하고 잘못된 identifier/password에 동일한 401을 반환한다. DB password table은 RLS를 강제하고 `decision_auth`에 직접 table 권한을 주지 않으며 SECURITY DEFINER 함수로만 읽고 쓴다. PostgreSQL은 parameter logging을 차단한다.
+로그인 attempt는 기존 `LoginAttemptLimiter`의 사용자별 실패 예약과 배포별 제한을 거친다. identifier는 purpose/version HMAC 범위로 변환하며 raw email·아이디·비밀번호를 로그나 metric label로 저장하지 않는다. 고정 운영자 비밀번호는 V213의 `authenticate_demo_actor_session_v1`에서 검증한다. 가입 비밀번호는 15~64자, 최대 72 UTF-8 bytes이며 BCrypt strength 12로 저장한다. password login은 사용자 조회가 실패해도 임시 dummy hash에 BCrypt를 적용하고 잘못된 identifier/password에 동일한 401을 반환한다. DB password table은 RLS를 강제하고 `decision_auth`에 직접 table 권한을 주지 않으며 SECURITY DEFINER 함수로만 읽고 쓴다. PostgreSQL은 parameter logging을 차단한다.
 
 비밀번호는 URL·응답·audit에 기록하지 않고 비밀번호 재설정 이메일도 보내지 않는다. 이메일 주소 확인 절차도 없으므로 이를 Google/Kakao identity 자동 연결 기준으로 쓰지 않는다. 인증 토큰은 `sub`, `role`, `securityVersion` 등 최소 claim만 담고 브라우저 메모리에 유지한다. JWT는 서명·issuer/audience/expiry를 확인하며 매 요청마다 DB의 활성 상태·role·securityVersion을 재검증한다. 고위험 행위는 token role만으로 허용하지 않는다.
 
@@ -403,8 +403,7 @@ state/nonce를 확인한다. Kakao는 `GET /api/v1/auth/oidc/start/kakao` →
 사용자 정보 API에서 받은 회원번호를 subject로 사용한다. 모든 identity는 검증된 issuer+subject로
 식별한다. 한 사용자 계정은 Google과 Kakao를 각각 하나씩 연결할 수 있고, provider identity는
 동시에 여러 사용자에게 붙지 않는다. 이메일은 계정 key나 자동 연결 기준으로 사용하지 않는다.
-Kakao identity는 ADMIN 권한을 부여하지 않는다. ADMIN은 운영자가 지정한 정확한 Google subject
-hash로만 부여하고, Google role 변경 시 기존 세션을 폐기한다.
+소셜 로그인에서 ADMIN 권한을 부여할 때는 운영자가 지정한 Google subject hash를 확인한다. 역할 변경 시 기존 세션을 폐기한다.
 
 callback은 Bearer token을 URL에 넣지 않고 같은 origin의 `/auth/complete`로 이동한다.
 로그인 후 exchange는 2분 이내의 HttpOnly/Secure/SameSite=Lax 세션과 정확한 `Origin`을 요구하고
@@ -419,14 +418,15 @@ callback은 Bearer token을 URL에 넣지 않고 같은 origin의 `/auth/complet
 `POST /api/v1/auth/password`는 이메일 비밀번호 계정의 비밀번호를 바꾼다. 요청은 `currentPassword`와
 `newPassword`(15~64자)이며, 현재 비밀번호가 틀리면 로그아웃을 유발하지 않도록 401이 아닌 400을
 반환하고 로그인과 같은 시도 제한을 받는다. 성공하면 그 계정의 기존 세션을 모두 폐기하고 새
-`LoginResponse`를 준다(V221 `change_password_login_actor_v1`). `demo-user`/`demo-admin`은 운영자가
-서명한 자격증명 번들로만 회전하므로 409를 반환한다.
+`LoginResponse`를 준다(V221 `change_password_login_actor_v1`). 고정 운영자 `demo-user`는 운영자가 서명한 자격증명 번들로 회전한다. 비밀번호 변경 API는 이 계정에 409를 반환한다.
 public DEMO는 같은 endpoint를 노출하지 않는다. 공개 서비스의 KIS/Agent/주문은 별도 게이트가
 완성되기 전까지 닫혀 있다.
 
 #### 2.4.1 S2.1 actor trust-root 선행 계약
 
 DB `users`가 demo identity의 단일 진실 소스다. checksum이 있는 V7 Java migration은 `security_version bigint NOT NULL DEFAULT 1 CHECK (security_version > 0)`과 credential evidence 열(`credential_reuse_tag`, `credential_bundle_mac`, `credential_policy_version`)을 추가하고 migration role로 아래 두 row만 seed한다. 두 고정 demo row는 32-byte tag/MAC와 policy version 1을 모두 가져야 하고, 다른 user row는 evidence가 없어도 호환된다. BCrypt hash·tag·MAC는 추적 파일이나 Flyway SQL text에 넣지 않고 검증된 배포 bundle에서 prepared statement bind parameter로만 전달한다. 기존 `user_id`/username/role/status/version/hash/evidence가 exact shape과 다르면 overwrite하지 않고 migration transaction 전체를 중단한다.
+
+아래 표는 V7의 초기 seed 기록이다. V213은 `usr_demo_admin`을 정리하고 `usr_demo_user`를 ADMIN으로 승격한다. 로그인과 권한 검사는 적용된 최신 마이그레이션을 기준으로 한다.
 
 | user_id | username | role | status | securityVersion | credential source |
 |---|---|---|---|---:|---|
@@ -435,7 +435,7 @@ DB `users`가 demo identity의 단일 진실 소스다. checksum이 있는 V7 Ja
 
 JWT header/claim은 `alg=HS256`, exact configured `iss`, exact single `aud`, nonblank internal `user_id` `sub`, `iat`, `exp`, `role`, `securityVersion`을 필수로 한다. future `iat` 허용 오차는 최대 60초다. 매 authenticated request마다 `sub`로 DB row를 재조회하고 `ACTIVE`, role, `securityVersion`이 token과 같을 때만 DB 값으로 principal을 만든다. row missing, `LOCKED`, `DISABLED`, role/version mismatch는 모두 동일한 401이다. `JWT_SECRET`, `LOGIN_SCOPE_HMAC_KEY`, `DEMO_CREDENTIAL_SEPARATION_KEY`, 후속 cursor HMAC key는 목적별로 서로 다른 secret을 사용한다.
 
-로그인 성공 시 `data.user.userId`는 상위 표의 internal ID이며 JWT `sub`와 같다. Dashboard/consumer는 username이나 request body의 user ID를 owner key로 사용하지 않는다.
+로그인 성공 시 `data.user.userId`는 인증된 DB 행의 내부 ID이며 JWT `sub`와 같다. Dashboard/consumer는 username이나 request body의 user ID를 owner key로 사용하지 않는다.
 
 | Field | KR | EN |
 |---|---|---|

@@ -51,7 +51,26 @@ def test_runtime_sbom_binds_the_current_production_lockfile() -> None:
 
     sbom = json.loads(sbom_path.read_text(encoding="utf-8"))
 
-    assert sbom["lockfileSha256"] == hashlib.sha256(lockfile.read_bytes()).hexdigest()
+    lock_text = lockfile.read_text(encoding="utf-8")
+    assert sbom["lockfileSha256"] == hashlib.sha256(lock_text.encode("utf-8")).hexdigest()
+
+    packages = {package["name"]: package for package in tomllib.loads(lock_text)["package"]}
+    wheel_fields = {
+        "onnxruntime": ("python312LinuxX8664WheelSha256", "cp312-cp312"),
+        "tokenizers": ("pythonAbi3LinuxX8664WheelSha256", "-abi3-"),
+    }
+    assert {component["name"] for component in sbom["components"]} == wheel_fields.keys()
+    for component in sbom["components"]:
+        package = packages[component["name"]]
+        field, abi = wheel_fields[component["name"]]
+        assert component["version"] == package["version"]
+        assert any(
+            wheel["hash"] == f"sha256:{component[field]}"
+            and abi in wheel["url"]
+            and "manylinux" in wheel["url"]
+            and wheel["url"].endswith("x86_64.whl")
+            for wheel in package["wheels"]
+        )
 
 
 def test_public_digest_allowlist_keeps_only_the_exact_approved_values() -> None:

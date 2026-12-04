@@ -1,8 +1,8 @@
 {
   "schemaVersion": "runtime-sbom/v1",
-  "generatedAt": "2026-08-30T00:00:00Z",
+  "generatedAt": "2026-12-02T15:33:49Z",
   "pythonVersion": "3.12.13",
-  "lockfileSha256": "7762ff5bcdf07d8b0e3e55ca75181d15c78ca3e3c0e379f0859f08af5da3163e",
+  "lockfileSha256": "54984c630e0d80107b69462b5236c8305b84517d4eca4bfb9939f0c7f2c355a5",
   "components": [
     {
       "name": "onnxruntime",

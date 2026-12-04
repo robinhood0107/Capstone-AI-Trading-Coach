@@ -1,5 +1,5 @@
 # Build context: repository root. This image contains one DEMO web/Agent service.
-FROM node:22-bookworm-slim AS deps
+FROM node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb AS deps
 RUN apt-get update && apt-get install -y --no-install-recommends \
       python3=3.11.2-1+b1 make=4.3-4.1 g++=4:12.2.0-3 \
     && rm -rf /var/lib/apt/lists/*
@@ -55,13 +55,13 @@ ENV RELEASE_VERSION=${RELEASE_VERSION}
 WORKDIR /repo/workspaces/mars-demo
 RUN npm run typecheck && npm test && python3 scripts/validate_fixture.py data/scenario.v1.json && python3 scripts/validate_reports.py data/reports.v1.json data/scenario.v1.json && python3 scripts/validate_signals.py data/signals.v1.json data/scenario.v1.json data/krx-calendar.v1.json && npm run build
 
-FROM node:22-bookworm-slim AS runner
-# Debian Bookworm의 PAM 및 Zstandard 보안 수정을 적용한다.
+FROM node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb AS runner
+# Debian Bookworm의 PAM, Zstandard 및 zlib 보안 수정을 적용한다.
 RUN apt-get update \
  && DEBIAN_FRONTEND=noninteractive apt-get install -y --only-upgrade --no-install-recommends --no-remove \
       libpam0g=1.5.2-6+deb12u3 libpam-modules=1.5.2-6+deb12u3 \
       libpam-modules-bin=1.5.2-6+deb12u3 libpam-runtime=1.5.2-6+deb12u3 \
-      libzstd1=1.5.4+dfsg2-5+deb12u1 \
+      libzstd1=1.5.4+dfsg2-5+deb12u1 zlib1g=1:1.2.13.dfsg-1+deb12u1 \
  && rm -rf /var/lib/apt/lists/*
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 ENV NODE_ENV=production \

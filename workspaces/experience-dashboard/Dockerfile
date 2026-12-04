@@ -21,7 +21,8 @@ ARG RELEASE_VERSION=dev
 LABEL org.opencontainers.image.source="https://github.com/robinhood0107/Capstone-AI-Trading-Coach" \
       org.opencontainers.image.revision="$SOURCE_REVISION" \
       org.opencontainers.image.version="$RELEASE_VERSION"
-RUN apk add --no-cache libcrypto3=3.5.9-r1 libssl3=3.5.9-r1 \
+RUN apk add --no-cache libcrypto3=3.5.10-r0 libssl3=3.5.10-r0 \
+    busybox=1.37.0-r32 busybox-binsh=1.37.0-r32 ssl_client=1.37.0-r32 \
     musl=1.2.6-r3 musl-utils=1.2.6-r3 zlib=1.4-r0 \
     && rm -rf /usr/local/lib/node_modules/npm \
     && rm -f /usr/local/bin/npm /usr/local/bin/npx

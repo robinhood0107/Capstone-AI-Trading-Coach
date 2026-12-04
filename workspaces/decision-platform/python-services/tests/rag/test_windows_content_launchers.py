@@ -60,8 +60,8 @@ def test_ocr_subprojects_have_independent_frozen_locks_and_ignore_venvs() -> Non
     intel = (ocr_root / "intel/pyproject.toml").read_text(encoding="utf-8")
     for dependency in (
         "openvino==2026.2.1",
-        "torch==2.8.0",
-        "torchvision==0.23.0",
+        "torch==2.10.0; sys_platform == 'win32'",
+        "torchvision==0.25.0; sys_platform == 'win32'",
         "transformers==5.10.1",
         "nncf==2.18.0",
     ):
